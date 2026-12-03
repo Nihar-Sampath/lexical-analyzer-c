@@ -1,603 +1,3 @@
-// #include "my_lexical_analyzer.h"
-
-// int is_keyword(const char *str)
-// {
-//     const char *keywords[] =
-//     {
-//         "int",
-//         "char",
-//         "double",
-//         "float",
-//         "void",
-//         "for",
-//         "while",
-//         "do",
-//         "goto",
-//         "continue",
-//         "break",
-//         "switch",
-//         "case",
-//         "default",
-//         "return",
-//         "const",
-//         "volatile",
-//         "enum",
-//         "struct",
-//         "union",
-//         "typedef",
-//         "extern",
-//         "static",
-//         "if",
-//         "else",
-//         "auto",
-//         "register",
-//         "long",
-//         "signed",
-//         "unsigned",
-//         "short",
-//         "sizeof"
-//     };
-
-//     for(int i=0; i<32; i++)
-//         if(strcmp(keywords[i], str)==0)
-//             return 1;
-
-//     return 0;
-// }
-
-// const char *token_name(TokenType type)
-// {
-//     switch (type)
-//     {
-//         case KEYWORD:        return "KEYWORD";
-//         case IDENTIFIER:     return "IDENTIFIER";
-//         case INTEGER:        return "INTEGER";
-//         case FLOAT:          return "FLOAT";
-
-//         case PLUS:           return "PLUS";
-//         case MINUS:          return "MINUS";
-//         case DIVISION:       return "DIVISION";
-//         case MULTIPLICATION: return "MULTIPLICATION";
-//         case MODULO:         return "MODULO";
-
-//         case ASSIGN:         return "ASSIGN";
-//         case EQUAL:          return "EQUAL";
-//         case NOT_EQUAL:      return "NOT_EQUAL";
-
-//         case LESS:           return "LESS";
-//         case GREATER:        return "GREATER";
-//         case LESS_EQUAL:     return "LESS_EQUAL";
-//         case GREATER_EQUAL:  return "GREATER_EQUAL";
-
-//         case INCREMENT:      return "INCREMENT";
-//         case DECREMENT:      return "DECREMENT";
-
-//         case LOGICAL_AND:    return "LOGICAL_AND";
-//         case LOGICAL_OR:     return "LOGICAL_OR";
-//         case LOGICAL_NOT:    return "LOGICAL_NOT";
-
-//         case BITWISE_AND:    return "BITWISE_AND";
-//         case BITWISE_OR:     return "BITWISE_OR";
-//         case BITWISE_XOR:    return "BITWISE_XOR";
-
-//         case LPAREN:         return "LPAREN";
-//         case RPAREN:         return "RPAREN";
-
-//         case LBRACE:         return "LBRACE";
-//         case RBRACE:         return "RBRACE";
-
-//         case LBRACKET:       return "LBRACKET";
-//         case RBRACKET:       return "RBRACKET";
-
-//         case SEMICOLON:      return "SEMICOLON";
-//         case COMMA:          return "COMMA";
-
-//         case PRE_INCLUDE:    return "PREPROCESSOR INCLUDE";
-//         case PRE_DEFINE:     return "PREPROCESSOR DEFINE";
-              
-//         case STRING:         return "STRING";
-//         case CHARACTER:      return "CHARACTER";
-//         case TOKEN_EOF:      return "EOF";
-
-//         default:             return "UNKNOWN";
-//     }
-// }
-
-
-// void print_token(TokenType type, const char *str, int line, int col)
-// {
-//     printf("%-20s %-20s %-4d %-4d\n", token_name(type), str, line, col);
-// }
-
-// void print_word(char *buffer, int line, int col)
-// {
-//     if(is_keyword(buffer))
-//         printf("%-24s %-20s %-4d %-4d\n", "KEYWORD", buffer, line, col);
-//     else
-//         printf("%-24s %-20s %-4d %-4d\n", "IDENTIFIER", buffer, line, col);
-// }
-
-// Status do_analysis(const char *filename)
-// {
-//     FILE *fptr = fopen(filename, "r");
-
-//     if(fptr==NULL)
-//     {
-//         printf("Could't open file \"%s\"\n", filename);
-//         return l_failure;
-//     }
-
-//     printf("\n");
-//     char buffer[100];
-//     int line=1, col=0, indx=0, ch;
-
-//     while((ch=fgetc(fptr))!=EOF)
-//     {
-//         col++;
-
-//         // if(ch == '#')
-//         // {
-//         //     int start_col = col;
-
-//         //     indx = 0;
-//         //     buffer[indx++] = ch;
-
-//         //     while((ch = fgetc(fptr)) != EOF)
-//         //     {
-//         //         col++;
-
-//         //         if(ch == '\n')
-//         //         {
-//         //             ungetc(ch, fptr);
-//         //             break;
-//         //         }
-
-//         //         if(indx < 99)
-//         //             buffer[indx++] = ch;
-//         //         else
-//         //         {
-//         //             printf("Error: preprocessor directive too long at line %d, column %d\n",
-//         //                 line, col);
-
-//         //             fclose(fptr);
-//         //             return l_failure;
-//         //         }
-//         //     }
-
-//         //     buffer[indx] = '\0';
-
-//         //     // char directive[20];
-//         //     // int i = 1;
-
-//         //     // while(buffer[i] == ' ' || buffer[i] == '\t')
-//         //     //     i++;
-
-//         //     // int j = 0;
-
-//         //     // while(buffer[i] != ' ' &&
-//         //     //     buffer[i] != '\0' &&
-//         //     //     j < 19)
-//         //     // {
-//         //     //     directive[j++] = buffer[i++];
-//         //     // }
-
-//         //     // directive[j] = '\0';
-
-//         //     if(strstr(buffer, "include") == 0)
-//         //     {
-//         //         printf("\nbuffer - %s\ndirective - \n", buffer);
-//         //         print_token(PRE_INCLUDE, buffer, line, start_col);
-//         //     }
-//         //     else if(strstr(buffer, "define") == 0)
-//         //     {
-//         //         print_token(PRE_DEFINE, buffer, line, start_col);
-//         //     }
-//         //     else
-//         //     {
-//         //         printf("LEXICAL ERROR: unknown preprocessor directive '' "
-//         //             "at line %d, column %d\n",
-//         //              line, start_col);
-
-//         //         fclose(fptr);
-//         //         return l_failure;
-//         //     }
-
-//         //     indx = 0;
-//         //     break;
-//         // }
-
-//         if(isspace(ch))
-//         {
-//             if(indx>0)
-//             {
-//                 buffer[indx]='\0';
-//                 if(is_keyword(buffer))
-//                     print_token(KEYWORD, buffer, line, col);
-//                 else
-//                     print_token(IDENTIFIER, buffer, line, col);
-
-//                 indx=0;
-//             }
-
-//             if(ch=='\n')
-//             {
-//                 line++, col=0;
-//             }
-//             continue;
-//         }
-
-//         if(isalpha(ch) || ch=='_')
-//         {
-//             if(indx<99)
-//                 buffer[indx++]=ch;
-//             else
-//             {
-//                 printf("Error: identifier too long at line %d, column %d\n", line, col);
-//                 fclose(fptr);
-//                 return l_failure;
-//             }
-
-//             while((ch=fgetc(fptr))!=EOF)
-//             {
-//                 if(isalnum(ch) || ch=='_')
-//                 {
-//                     col++;
-//                     if(indx<99)
-//                         buffer[indx++]=ch;
-//                     else
-//                     {
-//                         printf("Error: identifier too long at line %d, column %d\n", line, col);
-//                         fclose(fptr);
-//                         return l_failure;
-//                     }
-//                 }
-//                 else
-//                 {
-//                     ungetc(ch, fptr);
-//                     break;
-//                 }
-//             }
-
-//             buffer[indx]='\0';
-//             print_token(is_keyword(buffer)?KEYWORD : IDENTIFIER, buffer, line, col-indx+1);
-
-//             indx=0;
-//             continue;
-//         }
-
-//         if(isdigit(ch))
-//         {
-//             int is_float=0;
-//             if(indx<99)
-//                 buffer[indx++]=ch;
-//             else
-//             {
-//                 printf("Error: identifier too long at line %d, column %d\n", line, col);
-//                 fclose(fptr);
-//                 return l_failure;
-//             }
-
-//             while((ch=fgetc(fptr))!=EOF)
-//             {
-//                 col++;
-//                 if(isdigit(ch))
-//                 {
-//                     if(indx<99)
-//                         buffer[indx++]=ch;
-//                     else
-//                     {
-//                         printf("Error: identifier too long at line %d, column %d\n", line, col);
-//                         fclose(fptr);
-//                         return l_failure;
-//                     }
-//                 }
-//                 else if(ch=='.' && !is_float)
-//                 {
-//                     is_float=1;
-                    
-//                     if(indx<99)
-//                         buffer[indx++]=ch;
-//                     else
-//                     {
-//                         printf("Error: identifier too long at line %d, column %d\n", line, col);
-//                         fclose(fptr);
-//                         return l_failure;
-//                     }
-//                 }
-//                 else
-//                 {
-//                     ungetc(ch, fptr);
-//                     col--;
-//                     break;
-//                 }
-//             }
-//             buffer[indx]='\0';
-
-//             print_token(is_float?FLOAT:INTEGER, buffer, line, col-indx+1);
-//             indx=0;
-//             continue;
-//         }
-
-//         if(ch=='"')
-//         {
-//             indx=0;
-//             int closed=0;
-
-//             if(indx<99)
-//                 buffer[indx++]=ch;
-//             else
-//             {
-//                 printf("Error: identifier too long at line %d, column %d\n", line, col);
-//                 fclose(fptr);
-//                 return l_failure;
-//             }
-
-//             while((ch=fgetc(fptr))!=EOF)
-//             {
-//                 col++;
-//                 if(indx<99)
-//                         buffer[indx++]=ch;
-//                 else
-//                 {
-//                     printf("Error: identifier too long at line %d, column %d\n", line, col);
-//                     fclose(fptr);
-//                     return l_failure;
-//                 }
-
-//                 if(ch=='"')
-//                 {
-//                     closed=1;
-//                     break;
-//                 }
-//                 if(ch=='\n')
-//                 {
-//                     line++, col=0;
-//                 }
-//             }
-//             if(!closed)
-//             {
-//                 printf("Error: unterminated string at line %d\n", line);
-//                 fclose(fptr);
-//                 return l_failure;
-//             }
-//             buffer[indx]='\0';
-//             print_token(STRING, buffer, line, col-indx+1);
-//             indx=0;
-//             continue;
-//         }
-
-//         if(ch=='\'')
-//         {
-//             indx=0;
-//             buffer[indx++]='\'';
-//             int closed=0;
-
-//             while((ch=fgetc(fptr))!=EOF)
-//             {
-//                 col++;
-//                 if(indx<99)
-//                     buffer[indx++]=ch;
-//                 if(ch=='\'' && !closed)
-//                 {
-//                     closed=1;
-//                     break;
-//                 }
-//                 else if(ch=='\n')
-//                     line++, col=0;
-//             }
-//             if(!closed)
-//             {
-//                 printf("Error: unterminated character literal at line %d\n", line);
-//                 fclose(fptr);
-//                 return l_failure;
-//             }
-
-//             buffer[indx]='\0';
-//             print_token(CHARACTER, buffer, line, col-indx+1);
-//             indx=0;
-//             continue;
-//         }
-
-//         if(ch=='=')
-//         {
-//             int next=fgetc(fptr);
-//             if(next=='=')
-//             {
-//                 col++;
-//                 print_token(EQUAL, "==", line, col-1);
-//             }
-//             else
-//             {
-//                 if(next!=EOF)
-//                     ungetc(next, fptr);
-//                 print_token(ASSIGN, "=", line, col);
-//             }
-//             continue;
-//         }
-
-//         if(ch=='|')
-//         {
-//             int next=getc(fptr);
-//             if(next=='|')
-//             {
-//                 col++;
-//                 print_token(LOGICAL_OR, "||", line, col-1);
-//             }
-//             else
-//             {
-//                 if(next!=EOF)
-//                     ungetc(next, fptr);
-//                 print_token(BITWISE_OR, "|", line, col);
-//             }
-//             continue;
-//         }
-
-//         if(ch=='&')
-//         {
-//             int next=getc(fptr);
-//             if(next=='&')
-//             {
-//                 col++;
-//                 print_token(LOGICAL_AND, "&&", line, col-1);
-//             }
-//             else
-//             {
-//                 if(next!=EOF)
-//                     ungetc(next, fptr);
-//                 print_token(BITWISE_AND, "&", line, col);
-//             }
-//             continue;
-//         }
-
-//         if(ch=='!')
-//         {
-//             int next=fgetc(fptr);
-//             if(next=='=')
-//             {
-//                 col++;
-//                 print_token(NOT_EQUAL, "!=", line, col-1);
-//             }
-//             else
-//             {
-//                 if(next!=EOF)
-//                     ungetc(next, fptr);
-//                 print_token(LOGICAL_NOT, "!", line, col);
-//             }
-//             continue;
-//         }
-
-//         if(ch=='<')
-//         {
-//             int next=fgetc(fptr);
-//             if(next=='=')
-//             {
-//                 col++;
-//                 print_token(LESS_EQUAL, "<=", line, col-1);
-//             }
-//             else
-//             {
-//                 if(next!=EOF)
-//                     ungetc(next, fptr);
-//                 print_token(LESS, "<", line, col);
-//             }
-//             continue;
-//         }
-
-//         if(ch=='>')
-//         {
-//             int next=fgetc(fptr);
-//             if(next=='=')
-//             {
-//                 col++;
-//                 print_token(GREATER_EQUAL, ">=", line, col-1);
-//             }
-//             else
-//             {
-//                 if(next!=EOF)
-//                     ungetc(next, fptr);
-//                 print_token(GREATER, ">", line, col);
-//             }
-//             continue;
-//         }
-
-//         if(ch=='+')
-//         {
-//             int next=fgetc(fptr);
-//             if(next=='+')
-//             {
-//                 col++;
-//                 print_token(INCREMENT, "++", line, col-1);
-//             }
-//             else
-//             {
-//                 if(next!=EOF)
-//                     ungetc(next, fptr);
-//                 print_token(PLUS, "+", line, col);
-//             }
-//             continue;
-//         }
-
-//         if(ch=='-')
-//         {
-//             int next=fgetc(fptr);
-//             if(next=='-')
-//             {
-//                 col++;
-//                 print_token(DECREMENT, "--", line, col-1);
-//             }
-//             else
-//             {
-//                 if(next!=EOF)
-//                     ungetc(next, fptr);
-//                 print_token(MINUS, "-", line, col);
-//             }
-//             continue;
-//         }
-
-//         switch (ch)
-//         {
-//             case '*':
-//             print_token(MULTIPLICATION, "*", line, col);
-//             break;
-
-//             case '/':
-//             print_token(DIVISION, "/", line, col);;
-//             break;
-
-//             case '%':
-//             print_token(MODULO, "%", line, col);;
-//             break;
-
-//             case '^':
-//             print_token(BITWISE_XOR, "^", line, col);;
-//             break;
-
-//             case '(':
-//             print_token(LPAREN, "(", line, col);;
-//             break;
-
-//             case ')':
-//             print_token(RPAREN, ")", line, col);;
-//             break;
-
-//             case '{':
-//             print_token(LBRACE, "{", line, col);;
-//             break;
-
-//             case '}':
-//             print_token(RBRACE, "}", line, col);;
-//             break;
-
-//             case '[':
-//             print_token(LBRACKET, "[", line, col);;
-//             break;
-
-//             case ']':
-//             print_token(RBRACKET, "]", line, col);;
-//             break;
-
-//             case ';':
-//             print_token(SEMICOLON, ";", line, col);
-//             break;
-
-//             case ',':
-//             print_token(COMMA, ",", line, col);;
-//             break;
-
-//             default:
-//             printf("LEXICAL ERROR: invalid character '%c' at line %d, column %d\n", ch, line, col);
-//             fclose(fptr);
-
-//             return l_failure;
-//         }
-//     }
-//     print_token(TOKEN_EOF, "EOF", line, col + 1);
-//     fclose(fptr);
-
-//     return l_success;
-// }
-
-
 #include "my_lexical_analyzer.h"
 
 static const char *keywords[] =
@@ -1359,3 +759,610 @@ Status do_analysis(const char *filename)
 
     return l_success;
 }
+
+
+
+
+
+
+
+
+
+// #include "my_lexical_analyzer.h"
+
+// int is_keyword(const char *str)
+// {
+//     const char *keywords[] =
+//     {
+//         "int",
+//         "char",
+//         "double",
+//         "float",
+//         "void",
+//         "for",
+//         "while",
+//         "do",
+//         "goto",
+//         "continue",
+//         "break",
+//         "switch",
+//         "case",
+//         "default",
+//         "return",
+//         "const",
+//         "volatile",
+//         "enum",
+//         "struct",
+//         "union",
+//         "typedef",
+//         "extern",
+//         "static",
+//         "if",
+//         "else",
+//         "auto",
+//         "register",
+//         "long",
+//         "signed",
+//         "unsigned",
+//         "short",
+//         "sizeof"
+//     };
+
+//     for(int i=0; i<32; i++)
+//         if(strcmp(keywords[i], str)==0)
+//             return 1;
+
+//     return 0;
+// }
+
+// const char *token_name(TokenType type)
+// {
+//     switch (type)
+//     {
+//         case KEYWORD:        return "KEYWORD";
+//         case IDENTIFIER:     return "IDENTIFIER";
+//         case INTEGER:        return "INTEGER";
+//         case FLOAT:          return "FLOAT";
+
+//         case PLUS:           return "PLUS";
+//         case MINUS:          return "MINUS";
+//         case DIVISION:       return "DIVISION";
+//         case MULTIPLICATION: return "MULTIPLICATION";
+//         case MODULO:         return "MODULO";
+
+//         case ASSIGN:         return "ASSIGN";
+//         case EQUAL:          return "EQUAL";
+//         case NOT_EQUAL:      return "NOT_EQUAL";
+
+//         case LESS:           return "LESS";
+//         case GREATER:        return "GREATER";
+//         case LESS_EQUAL:     return "LESS_EQUAL";
+//         case GREATER_EQUAL:  return "GREATER_EQUAL";
+
+//         case INCREMENT:      return "INCREMENT";
+//         case DECREMENT:      return "DECREMENT";
+
+//         case LOGICAL_AND:    return "LOGICAL_AND";
+//         case LOGICAL_OR:     return "LOGICAL_OR";
+//         case LOGICAL_NOT:    return "LOGICAL_NOT";
+
+//         case BITWISE_AND:    return "BITWISE_AND";
+//         case BITWISE_OR:     return "BITWISE_OR";
+//         case BITWISE_XOR:    return "BITWISE_XOR";
+
+//         case LPAREN:         return "LPAREN";
+//         case RPAREN:         return "RPAREN";
+
+//         case LBRACE:         return "LBRACE";
+//         case RBRACE:         return "RBRACE";
+
+//         case LBRACKET:       return "LBRACKET";
+//         case RBRACKET:       return "RBRACKET";
+
+//         case SEMICOLON:      return "SEMICOLON";
+//         case COMMA:          return "COMMA";
+
+//         case PRE_INCLUDE:    return "PREPROCESSOR INCLUDE";
+//         case PRE_DEFINE:     return "PREPROCESSOR DEFINE";
+              
+//         case STRING:         return "STRING";
+//         case CHARACTER:      return "CHARACTER";
+//         case TOKEN_EOF:      return "EOF";
+
+//         default:             return "UNKNOWN";
+//     }
+// }
+
+
+// void print_token(TokenType type, const char *str, int line, int col)
+// {
+//     printf("%-20s %-20s %-4d %-4d\n", token_name(type), str, line, col);
+// }
+
+// void print_word(char *buffer, int line, int col)
+// {
+//     if(is_keyword(buffer))
+//         printf("%-24s %-20s %-4d %-4d\n", "KEYWORD", buffer, line, col);
+//     else
+//         printf("%-24s %-20s %-4d %-4d\n", "IDENTIFIER", buffer, line, col);
+// }
+
+// Status do_analysis(const char *filename)
+// {
+//     FILE *fptr = fopen(filename, "r");
+
+//     if(fptr==NULL)
+//     {
+//         printf("Could't open file \"%s\"\n", filename);
+//         return l_failure;
+//     }
+
+//     printf("\n");
+//     char buffer[100];
+//     int line=1, col=0, indx=0, ch;
+
+//     while((ch=fgetc(fptr))!=EOF)
+//     {
+//         col++;
+
+//         // if(ch == '#')
+//         // {
+//         //     int start_col = col;
+
+//         //     indx = 0;
+//         //     buffer[indx++] = ch;
+
+//         //     while((ch = fgetc(fptr)) != EOF)
+//         //     {
+//         //         col++;
+
+//         //         if(ch == '\n')
+//         //         {
+//         //             ungetc(ch, fptr);
+//         //             break;
+//         //         }
+
+//         //         if(indx < 99)
+//         //             buffer[indx++] = ch;
+//         //         else
+//         //         {
+//         //             printf("Error: preprocessor directive too long at line %d, column %d\n",
+//         //                 line, col);
+
+//         //             fclose(fptr);
+//         //             return l_failure;
+//         //         }
+//         //     }
+
+//         //     buffer[indx] = '\0';
+
+//         //     // char directive[20];
+//         //     // int i = 1;
+
+//         //     // while(buffer[i] == ' ' || buffer[i] == '\t')
+//         //     //     i++;
+
+//         //     // int j = 0;
+
+//         //     // while(buffer[i] != ' ' &&
+//         //     //     buffer[i] != '\0' &&
+//         //     //     j < 19)
+//         //     // {
+//         //     //     directive[j++] = buffer[i++];
+//         //     // }
+
+//         //     // directive[j] = '\0';
+
+//         //     if(strstr(buffer, "include") == 0)
+//         //     {
+//         //         printf("\nbuffer - %s\ndirective - \n", buffer);
+//         //         print_token(PRE_INCLUDE, buffer, line, start_col);
+//         //     }
+//         //     else if(strstr(buffer, "define") == 0)
+//         //     {
+//         //         print_token(PRE_DEFINE, buffer, line, start_col);
+//         //     }
+//         //     else
+//         //     {
+//         //         printf("LEXICAL ERROR: unknown preprocessor directive '' "
+//         //             "at line %d, column %d\n",
+//         //              line, start_col);
+
+//         //         fclose(fptr);
+//         //         return l_failure;
+//         //     }
+
+//         //     indx = 0;
+//         //     break;
+//         // }
+
+//         if(isspace(ch))
+//         {
+//             if(indx>0)
+//             {
+//                 buffer[indx]='\0';
+//                 if(is_keyword(buffer))
+//                     print_token(KEYWORD, buffer, line, col);
+//                 else
+//                     print_token(IDENTIFIER, buffer, line, col);
+
+//                 indx=0;
+//             }
+
+//             if(ch=='\n')
+//             {
+//                 line++, col=0;
+//             }
+//             continue;
+//         }
+
+//         if(isalpha(ch) || ch=='_')
+//         {
+//             if(indx<99)
+//                 buffer[indx++]=ch;
+//             else
+//             {
+//                 printf("Error: identifier too long at line %d, column %d\n", line, col);
+//                 fclose(fptr);
+//                 return l_failure;
+//             }
+
+//             while((ch=fgetc(fptr))!=EOF)
+//             {
+//                 if(isalnum(ch) || ch=='_')
+//                 {
+//                     col++;
+//                     if(indx<99)
+//                         buffer[indx++]=ch;
+//                     else
+//                     {
+//                         printf("Error: identifier too long at line %d, column %d\n", line, col);
+//                         fclose(fptr);
+//                         return l_failure;
+//                     }
+//                 }
+//                 else
+//                 {
+//                     ungetc(ch, fptr);
+//                     break;
+//                 }
+//             }
+
+//             buffer[indx]='\0';
+//             print_token(is_keyword(buffer)?KEYWORD : IDENTIFIER, buffer, line, col-indx+1);
+
+//             indx=0;
+//             continue;
+//         }
+
+//         if(isdigit(ch))
+//         {
+//             int is_float=0;
+//             if(indx<99)
+//                 buffer[indx++]=ch;
+//             else
+//             {
+//                 printf("Error: identifier too long at line %d, column %d\n", line, col);
+//                 fclose(fptr);
+//                 return l_failure;
+//             }
+
+//             while((ch=fgetc(fptr))!=EOF)
+//             {
+//                 col++;
+//                 if(isdigit(ch))
+//                 {
+//                     if(indx<99)
+//                         buffer[indx++]=ch;
+//                     else
+//                     {
+//                         printf("Error: identifier too long at line %d, column %d\n", line, col);
+//                         fclose(fptr);
+//                         return l_failure;
+//                     }
+//                 }
+//                 else if(ch=='.' && !is_float)
+//                 {
+//                     is_float=1;
+                    
+//                     if(indx<99)
+//                         buffer[indx++]=ch;
+//                     else
+//                     {
+//                         printf("Error: identifier too long at line %d, column %d\n", line, col);
+//                         fclose(fptr);
+//                         return l_failure;
+//                     }
+//                 }
+//                 else
+//                 {
+//                     ungetc(ch, fptr);
+//                     col--;
+//                     break;
+//                 }
+//             }
+//             buffer[indx]='\0';
+
+//             print_token(is_float?FLOAT:INTEGER, buffer, line, col-indx+1);
+//             indx=0;
+//             continue;
+//         }
+
+//         if(ch=='"')
+//         {
+//             indx=0;
+//             int closed=0;
+
+//             if(indx<99)
+//                 buffer[indx++]=ch;
+//             else
+//             {
+//                 printf("Error: identifier too long at line %d, column %d\n", line, col);
+//                 fclose(fptr);
+//                 return l_failure;
+//             }
+
+//             while((ch=fgetc(fptr))!=EOF)
+//             {
+//                 col++;
+//                 if(indx<99)
+//                         buffer[indx++]=ch;
+//                 else
+//                 {
+//                     printf("Error: identifier too long at line %d, column %d\n", line, col);
+//                     fclose(fptr);
+//                     return l_failure;
+//                 }
+
+//                 if(ch=='"')
+//                 {
+//                     closed=1;
+//                     break;
+//                 }
+//                 if(ch=='\n')
+//                 {
+//                     line++, col=0;
+//                 }
+//             }
+//             if(!closed)
+//             {
+//                 printf("Error: unterminated string at line %d\n", line);
+//                 fclose(fptr);
+//                 return l_failure;
+//             }
+//             buffer[indx]='\0';
+//             print_token(STRING, buffer, line, col-indx+1);
+//             indx=0;
+//             continue;
+//         }
+
+//         if(ch=='\'')
+//         {
+//             indx=0;
+//             buffer[indx++]='\'';
+//             int closed=0;
+
+//             while((ch=fgetc(fptr))!=EOF)
+//             {
+//                 col++;
+//                 if(indx<99)
+//                     buffer[indx++]=ch;
+//                 if(ch=='\'' && !closed)
+//                 {
+//                     closed=1;
+//                     break;
+//                 }
+//                 else if(ch=='\n')
+//                     line++, col=0;
+//             }
+//             if(!closed)
+//             {
+//                 printf("Error: unterminated character literal at line %d\n", line);
+//                 fclose(fptr);
+//                 return l_failure;
+//             }
+
+//             buffer[indx]='\0';
+//             print_token(CHARACTER, buffer, line, col-indx+1);
+//             indx=0;
+//             continue;
+//         }
+
+//         if(ch=='=')
+//         {
+//             int next=fgetc(fptr);
+//             if(next=='=')
+//             {
+//                 col++;
+//                 print_token(EQUAL, "==", line, col-1);
+//             }
+//             else
+//             {
+//                 if(next!=EOF)
+//                     ungetc(next, fptr);
+//                 print_token(ASSIGN, "=", line, col);
+//             }
+//             continue;
+//         }
+
+//         if(ch=='|')
+//         {
+//             int next=getc(fptr);
+//             if(next=='|')
+//             {
+//                 col++;
+//                 print_token(LOGICAL_OR, "||", line, col-1);
+//             }
+//             else
+//             {
+//                 if(next!=EOF)
+//                     ungetc(next, fptr);
+//                 print_token(BITWISE_OR, "|", line, col);
+//             }
+//             continue;
+//         }
+
+//         if(ch=='&')
+//         {
+//             int next=getc(fptr);
+//             if(next=='&')
+//             {
+//                 col++;
+//                 print_token(LOGICAL_AND, "&&", line, col-1);
+//             }
+//             else
+//             {
+//                 if(next!=EOF)
+//                     ungetc(next, fptr);
+//                 print_token(BITWISE_AND, "&", line, col);
+//             }
+//             continue;
+//         }
+
+//         if(ch=='!')
+//         {
+//             int next=fgetc(fptr);
+//             if(next=='=')
+//             {
+//                 col++;
+//                 print_token(NOT_EQUAL, "!=", line, col-1);
+//             }
+//             else
+//             {
+//                 if(next!=EOF)
+//                     ungetc(next, fptr);
+//                 print_token(LOGICAL_NOT, "!", line, col);
+//             }
+//             continue;
+//         }
+
+//         if(ch=='<')
+//         {
+//             int next=fgetc(fptr);
+//             if(next=='=')
+//             {
+//                 col++;
+//                 print_token(LESS_EQUAL, "<=", line, col-1);
+//             }
+//             else
+//             {
+//                 if(next!=EOF)
+//                     ungetc(next, fptr);
+//                 print_token(LESS, "<", line, col);
+//             }
+//             continue;
+//         }
+
+//         if(ch=='>')
+//         {
+//             int next=fgetc(fptr);
+//             if(next=='=')
+//             {
+//                 col++;
+//                 print_token(GREATER_EQUAL, ">=", line, col-1);
+//             }
+//             else
+//             {
+//                 if(next!=EOF)
+//                     ungetc(next, fptr);
+//                 print_token(GREATER, ">", line, col);
+//             }
+//             continue;
+//         }
+
+//         if(ch=='+')
+//         {
+//             int next=fgetc(fptr);
+//             if(next=='+')
+//             {
+//                 col++;
+//                 print_token(INCREMENT, "++", line, col-1);
+//             }
+//             else
+//             {
+//                 if(next!=EOF)
+//                     ungetc(next, fptr);
+//                 print_token(PLUS, "+", line, col);
+//             }
+//             continue;
+//         }
+
+//         if(ch=='-')
+//         {
+//             int next=fgetc(fptr);
+//             if(next=='-')
+//             {
+//                 col++;
+//                 print_token(DECREMENT, "--", line, col-1);
+//             }
+//             else
+//             {
+//                 if(next!=EOF)
+//                     ungetc(next, fptr);
+//                 print_token(MINUS, "-", line, col);
+//             }
+//             continue;
+//         }
+
+//         switch (ch)
+//         {
+//             case '*':
+//             print_token(MULTIPLICATION, "*", line, col);
+//             break;
+
+//             case '/':
+//             print_token(DIVISION, "/", line, col);;
+//             break;
+
+//             case '%':
+//             print_token(MODULO, "%", line, col);;
+//             break;
+
+//             case '^':
+//             print_token(BITWISE_XOR, "^", line, col);;
+//             break;
+
+//             case '(':
+//             print_token(LPAREN, "(", line, col);;
+//             break;
+
+//             case ')':
+//             print_token(RPAREN, ")", line, col);;
+//             break;
+
+//             case '{':
+//             print_token(LBRACE, "{", line, col);;
+//             break;
+
+//             case '}':
+//             print_token(RBRACE, "}", line, col);;
+//             break;
+
+//             case '[':
+//             print_token(LBRACKET, "[", line, col);;
+//             break;
+
+//             case ']':
+//             print_token(RBRACKET, "]", line, col);;
+//             break;
+
+//             case ';':
+//             print_token(SEMICOLON, ";", line, col);
+//             break;
+
+//             case ',':
+//             print_token(COMMA, ",", line, col);;
+//             break;
+
+//             default:
+//             printf("LEXICAL ERROR: invalid character '%c' at line %d, column %d\n", ch, line, col);
+//             fclose(fptr);
+
+//             return l_failure;
+//         }
+//     }
+//     print_token(TOKEN_EOF, "EOF", line, col + 1);
+//     fclose(fptr);
+
+//     return l_success;
+// }
